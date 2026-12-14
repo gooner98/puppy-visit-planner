@@ -21,7 +21,9 @@
 (()=>{
 const $=id=>document.getElementById(id),DAY=86400000,ROTA=Date.UTC(2026,11,16),KEY='puppyVisitPlannerV1';
 let state={weeks:{},names:['You','LC','DC'],price:7.5,workStart:'05:30',workEnd:'19:00',maxAlone:2};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)state={...state,...saved};}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+if(saved)state={...state,...saved,names:['You','LC','DC']};
+}catch(e){}
 const iso=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const fromISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
