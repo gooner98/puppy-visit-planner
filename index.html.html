@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172033">
+<title>Puppy Visit Planner</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e5e7eb;--blue:#315bba;--pale:#eef3ff;--green:#e9f7ef;--red:#fff0ef;--amber:#fff7e6}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#172033;color:white;padding:22px 17px 18px}header h1{font-size:23px;margin:0 0 6px}header p{margin:0;color:#cbd5e1;font-size:14px}main{max-width:760px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin:0 0 13px;box-shadow:0 2px 8px #17203308}h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:120px}label{display:block;font-size:13px;font-weight:650;color:#475467;margin:8px 0 5px}input,select,button{font:inherit}input[type=text],input[type=date],input[type=time],input[type=number],select{width:100%;border:1px solid #cfd5df;border-radius:9px;padding:10px;background:white;color:var(--ink);min-height:42px}button{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#edf0f5;color:var(--ink)}button.danger{background:#fff0ef;color:#a52822}.small{font-size:13px;color:var(--muted);line-height:1.45}.day{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0}.dayhead{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700}.pill{font-size:12px;padding:4px 8px;border-radius:99px;background:#eef0f4;color:#475467}.pill.work{background:#fff0df;color:#92520b}.pill.off{background:var(--green);color:#17633a}.member{background:#f8f9fb;border-radius:10px;padding:10px;margin-top:10px}.member h3{font-size:14px;margin:0 0 7px}.shiftgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;align-items:center;gap:8px;font-size:14px;margin:7px 0}.check input{width:18px;height:18px}.visit{background:var(--pale);border-radius:10px;padding:11px;margin:8px 0}.visit.done{background:var(--green)}.visit strong{display:block}.alert{background:var(--amber);border-radius:10px;padding:10px;font-size:13px;margin-top:9px}.bad{background:var(--red)}.totals{display:flex;gap:10px}.total{flex:1;background:#f6f7f9;border-radius:10px;padding:11px}.total b{display:block;font-size:22px}.hidden{display:none!important}.footer{padding:10px 2px 30px;text-align:center;color:var(--muted);font-size:12px}@media(min-width:600px){.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><h1>🐾 Puppy Visit Planner</h1><p>Weekly family rota, alone-time checks and sitter visits</p></header>
+<main>
+<section class="card"><h2>Week planner</h2><div class="row"><div><label for="weekStart">Week beginning</label><input id="weekStart" type="date"></div><div><label for="visitPrice">Cost per visit (£)</label><input id="visitPrice" type="number" min="0" step="0.50" value="7.50"></div></div><p class="small">Your 4-on / 4-off rota starts on Wednesday 16 December 2026. The other two household members' shifts can be entered for each day below.</p><div class="row"><button id="prevWeek" class="secondary">← Previous week</button><button id="nextWeek" class="secondary">Next week →</button><button id="todayBtn" class="secondary">This week</button></div></section>
+<section class="card"><h2>Household members</h2><div class="twocol"><div><label for="name0">Your name / label</label><input id="name0" type="text" value="You"><label for="name1">Member 2</label><input id="name1" type="text" value="LC"><label for="name2">Member 3</label><input id="name2" type="text" value="DC"></div><div><label for="workStart">Your usual work start</label><input id="workStart" type="time" value="05:30"><label for="workEnd">Your usual work finish</label><input id="workEnd" type="time" value="19:00"><label for="maxAlone">Maximum time alone (hours)</label><input id="maxAlone" type="number" min="0.5" max="12" step="0.5" value="2"></div></div><div class="small" style="margin-top:8px">Your rota is calculated automatically. A day off means you are home. For LC and DC, tick Working and enter their shift times on the relevant days.</div></section>
+<section class="card"><h2>Feeding schedule</h2><div class="row"><div><label>Morning</label><input type="time" value="08:00" disabled></div><div><label>Midday</label><input type="time" value="12:00" disabled></div><div><label>Afternoon</label><input type="time" value="16:00" disabled></div><div><label>Evening</label><input type="time" value="20:00" disabled></div></div><p class="small">Feeds are shown as reminders in the daily plan.</p></section>
+<section class="card"><div class="row"><h2 style="margin:0">Daily shifts & visits</h2><button id="recalc" style="flex:0 0 auto">Update plan</button></div><div id="days"></div></section>
+<section class="card"><h2>Weekly summary</h2><div class="totals"><div class="total"><span class="small">Suggested visits</span><b id="visitCount">0</b></div><div class="total"><span class="small">Estimated cost</span><b id="visitCost">£0.00</b></div></div><p class="small" id="summaryNote">Enter shifts to calculate the plan.</p><button id="clearWeek" class="secondary">Clear this week's extra shifts</button></section>
+<div class="footer">Your entries are saved on this device. They are not sent to a server.</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),DAY=86400000,ROTA=Date.UTC(2026,11,16),KEY='puppyVisitPlannerV1';
+let state={weeks:{},names:['You','LC','DC'],price:7.5,workStart:'05:30',workEnd:'19:00',maxAlone:2};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)state={...state,...saved};}catch(e){}
+const iso=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const fromISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const monday=d=>{let x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);return addDays(x,-((x.getDay()+6)%7))};
+const mins=t=>{if(!t)return 0;let [h,m]=t.split(':').map(Number);return h*60+m};
+const time=n=>`${String(Math.floor(n/60)%24).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){state.names=[$('name0').value,$('name1').value,$('name2').value];state.price=Number($('visitPrice').value)||0;state.workStart=$('workStart').value;state.workEnd=$('workEnd').value;state.maxAlone=Math.max(.5,Number($('maxAlone').value)||2);localStorage.setItem(KEY,JSON.stringify(state));}
+function weekData(){let k=$('weekStart').value;if(!state.weeks[k])state.weeks[k]={};return state.weeks[k]}
+function isRotaWork(d){let n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-ROTA)/DAY);return ((n%8)+8)%8<4}
+function dateLabel(d){return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}
+function render(){save();let start=fromISO($('weekStart').value),wd=weekData(),html='',count=0,alerts=0;
+for(let i=0;i<7;i++){let d=addDays(start,i),k=iso(d),v=wd[k]||{},work=isRotaWork(d),youStart=$('workStart').value,youEnd=$('workEnd').value;
+let m1=v.m1||{},m2=v.m2||{};html+=`<div class="day"><div class="dayhead"><span>${dateLabel(d)}</span><span class="pill ${work?'work':'off'}">You: ${work?'Working':'Off'}</span></div>
+<div class="member"><h3>${esc($('name0').value||'You')} — ${work?'Working':'Off / at home'}</h3>${work?`<div class="shiftgrid"><div><label>Start</label><input type="time" id="uS${i}" value="${youStart}"></div><div><label>Finish</label><input type="time" id="uE${i}" value="${youEnd}"></div></div>`:'<div class="small">You are at home today.</div>'}</div>
+${memberHTML(i,1,m1,$('name1').value||'LC')}${memberHTML(i,2,m2,$('name2').value||'DC')}
+<div id="result${i}" class="small" style="margin-top:10px">Plan will appear here.</div></div>`;
+}
+$('days').innerHTML=html;
+for(let i=0;i<7;i++){for(let j=1;j<=2;j++){let cb=$(`m${j}w${i}`);if(cb)cb.addEventListener('change',()=>{let d=iso(addDays(start,i)),v=weekData()[d]||{};v['m'+j]={...(v['m'+j]||{}),working:cb.checked};weekData()[d]=v;save();render();});}
+for(let j=1;j<=2;j++)for(let f of ['s','e']){let el=$(`m${j}${f}${i}`);if(el)el.addEventListener('change',()=>{let d=iso(addDays(start,i)),v=weekData()[d]||{};v['m'+j]={...(v['m'+j]||{}),[f]:el.value};weekData()[d]=v;save();});}}
+for(let i=0;i<7;i++){let d=addDays(start,i),k=iso(d),v=wd[k]||{},working=[];if(isRotaWork(d)){working.push({s:mins($(`uS${i}`)?.value||youStart),e:mins($(`uE${i}`)?.value||youEnd)});}for(let j=1;j<=2;j++){let m=v['m'+j]||{};if(m.working)working.push({s:mins(m.s||'09:00'),e:mins(m.e||'17:00')});}
+let visits=[],limit=$('maxAlone').valueAsNumber*60;
+// The puppy is alone only while all three household members are at work.
+if(working.length===3&&working.every(x=>x.e>x.s)){
+ let aloneStart=Math.max(...working.map(x=>x.s)),aloneEnd=Math.min(...working.map(x=>x.e));
+ if(aloneEnd>aloneStart){let t=aloneStart+limit;while(t+30<aloneEnd){visits.push(t);t+=limit+30;}}
+}
+let target=$(`result${i}`),visitHTML='';if(visits.length){visitHTML=`<div class="alert bad">Potential alone-time gap(s) over ${limit/60} hours. Suggested 30-minute sitter visits:</div>`+visits.map((t,n)=>{let id=`done_${k}_${n}`,done=!!(v.done&&v.done[n]);return `<div class="visit ${done?'done':''}"><strong>${time(t)}–${time(t+30)} · Sitter visit · £${Number($('visitPrice').value||0).toFixed(2)}</strong><label class="check"><input type="checkbox" data-done="${n}" ${done?'checked':''}> Visit completed</label></div>`}).join('');count+=visits.length;}else visitHTML='<div class="visit">No sitter visit suggested from the shifts entered.</div>';
+let feeds='<div class="small">Feed reminders: 08:00 · 12:00 · 16:00 · 20:00</div>';target.innerHTML=visitHTML+feeds;if(visits.length)alerts++;
+target.querySelectorAll('[data-done]').forEach(cb=>cb.addEventListener('change',()=>{let vv=weekData()[k]||{};vv.done=vv.done||{};vv.done[cb.dataset.done]=cb.checked;weekData()[k]=vv;save();render();}));
+}
+$('visitCount').textContent=count;$('visitCost').textContent='£'+(count*(Number($('visitPrice').value)||0)).toFixed(2);$('summaryNote').textContent=alerts?`${alerts} day(s) have suggested visits. This is an estimate based on the shifts entered; check the actual handover times and sitter availability.`:'No days currently need a suggested visit based on the shifts entered.';}
+function memberHTML(i,j,m,name){return `<div class="member"><h3>${esc(name)} — shift</h3><label class="check"><input type="checkbox" id="m${j}w${i}" ${m.working?'checked':''}> Working today</label><div class="shiftgrid"><div><label>Start</label><input type="time" id="m${j}s${i}" value="${m.s||'09:00'}" ${m.working?'':'disabled'}></div><div><label>Finish</label><input type="time" id="m${j}e${i}" value="${m.e||'17:00'}" ${m.working?'':'disabled'}></div></div></div>`}
+function changeWeek(n){let d=fromISO($('weekStart').value);$('weekStart').value=iso(addDays(d,n*7));render()}
+$('prevWeek').onclick=()=>changeWeek(-1);$('nextWeek').onclick=()=>changeWeek(1);$('todayBtn').onclick=()=>{$('weekStart').value=iso(monday(new Date()));render()};$('recalc').onclick=render;$('weekStart').onchange=render;$('clearWeek').onclick=()=>{if(confirm('Clear the extra shifts and visit ticks for this week?')){delete state.weeks[$('weekStart').value];render();}};
+['name0','name1','name2','visitPrice','workStart','workEnd','maxAlone'].forEach(id=>$(id).addEventListener('change',render));
+$('weekStart').value=iso(monday(new Date()));$('name0').value=state.names[0]||'You';$('name1').value=state.names[1]||'LC';$('name2').value=state.names[2]||'DC';$('visitPrice').value=state.price??7.5;$('workStart').value=state.workStart||'05:30';$('workEnd').value=state.workEnd||'19:00';$('maxAlone').value=state.maxAlone||2;render();
+})();
+</script>
+</body></html>
